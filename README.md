@@ -1,0 +1,1 @@
+# juniorJavaDeveloper_TechnicalTask_4GTSS
