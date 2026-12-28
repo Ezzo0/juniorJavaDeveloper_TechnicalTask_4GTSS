@@ -1,0 +1,60 @@
+services:
+
+  # redis:
+  #   image: redis:latest
+  #   container_name: redis
+  #   ports:
+  #     - "6379:6379"
+  #   networks:
+  #     - backend-network
+
+  backend-db:
+    image: mysql:8.0
+    container_name: backend-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - backend-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - backend-network
+
+  # backend-app:
+  #   build:
+  #     context: ./backend
+  #     dockerfile: Dockerfile
+  #   depends_on:
+  #     - backend-db
+  #   environment:
+  #     SERVER_PORT: 8080
+
+  #     SPRING_APPLICATION_NAME: backend
+  #     SPRING_DATASOURCE_URL: jdbc:mysql://backend-db:3306/backend_db?createDatabaseIfNotExist=true
+  #     SPRING_DATASOURCE_USERNAME: root
+  #     SPRING_DATASOURCE_PASSWORD: root
+  #     SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+
+  #     SPRING_JPA_HIBERNATE_DDL_AUTO: update
+  #     SPRING_JPA_SHOW_SQL: "true"
+  #     SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.MySQLDialect
+
+  #     MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+  #   ports:
+  #     - "8080:8080"
+  #   networks:
+  #     - backend-network
+
+volumes:
+  backend-db-data:
+
+
+networks:
+  backend-network:
+    driver: bridge
