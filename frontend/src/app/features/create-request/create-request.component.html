@@ -1,0 +1,32 @@
+<h1>New porting request</h1>
+
+<p class="description">Ask the current holder to release one number to you.</p>
+
+<form (submit)="$event.preventDefault(); submit()">
+  <label>
+    Phone number
+    <input
+      name="phoneNumber"
+      type="text"
+      maxlength="11"
+      [formControl]="phoneNumber"
+      inputmode="numeric"
+      placeholder="01100000007" />
+  </label>
+
+  @if (phoneNumber.invalid && phoneNumber.touched) {
+    <p class="error">Enter an 11-digit number beginning with 010, 011 or 012.</p>
+  }
+
+  <p class="hint">Accepted format: 11 digits, for example 01100000007.</p>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (success()) {
+    <p class="success">{{ success() }}</p>
+  }
+
+  <button type="submit" [disabled]="submitting()">Submit</button>
+</form>

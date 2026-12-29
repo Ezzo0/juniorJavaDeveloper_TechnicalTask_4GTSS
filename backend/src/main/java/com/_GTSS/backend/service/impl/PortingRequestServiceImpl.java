@@ -128,10 +128,11 @@ public class PortingRequestServiceImpl implements PortingRequestService {
     @Transactional(readOnly = true)
     public Page<PortingRequestResponse> findAll(
             Operator caller,
+            PortingStatus status,
             Pageable pageable) {
 
         return portingRequestRepository
-                .findVisible(caller.getId(), pageable)
+                .findVisible(caller.getId(), status, pageable)
                 .map(PortingRequestMapper::toResponse);
     }
 

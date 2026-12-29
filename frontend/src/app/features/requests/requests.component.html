@@ -1,0 +1,78 @@
+<h1>Porting requests</h1>
+<p class="description">Requests you are part of, plus all accepted ones.</p>
+
+<div class="status-filters" aria-label="Request status filters">
+  <button [class.active]="status() === ''" (click)="selectStatus('')">All</button>
+  <button [class.active]="status() === 'PENDING'" (click)="selectStatus('PENDING')">Pending</button>
+  <button [class.active]="status() === 'ACCEPTED'" (click)="selectStatus('ACCEPTED')">Accepted</button>
+  <button [class.active]="status() === 'REJECTED'" (click)="selectStatus('REJECTED')">Rejected</button>
+  <button [class.active]="status() === 'CANCELED'" (click)="selectStatus('CANCELED')">Canceled</button>
+</div>
+
+@if (loading()) {
+  <app-loading-spinner label="Loading requests..." />
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (!loading() && requests().length === 0) {
+  <p class="empty">No porting requests found.</p>
+}
+
+@if (requests().length > 0) {
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Phone number</th>
+      <th>Donor</th>
+      <th>Recipient</th>
+      <th>Status</th>
+      <th>Response time</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (request of requests(); track request.id) {
+      <tr>
+        <td>{{ request.id }}</td>
+        <td>{{ request.phoneNumber }}</td>
+        <td>{{ request.donor }}</td>
+        <td>{{ request.recipient }}</td>
+        <td><app-status-badge [status]="request.status" /></td>
+        <td>{{ remainingTime(request) }}</td>
+        <td>
+          @if (canRespond(request)) {
+            <button (click)="accept(request)">Accept</button>
+            <button (click)="reject(request)">Reject</button>
+          } @else if (isRecipient(request)) {
+            <span>Waiting for donor</span>
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+</div>
+}
+
+@if (requests().length > 0) {
+<div class="pagination">
+  <button
+    [disabled]="page() === 0"
+    (click)="changePage(page() - 1)">
+    Previous
+  </button>
+
+  <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
+
+  <button
+    [disabled]="page() + 1 >= totalPages()"
+    (click)="changePage(page() + 1)">
+    Next
+  </button>
+</div>
+}

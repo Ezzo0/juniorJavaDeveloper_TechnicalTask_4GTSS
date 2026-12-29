@@ -18,15 +18,35 @@ public interface PortingRequestRepository extends JpaRepository<PortingRequest, 
             PortingStatus status
     );
 
+//    @Query("""
+//        select r
+//        from PortingRequest r
+//        where (:status is null or r.status = :status)
+//          and (
+//              r.status = com._GTSS.backend.utils.PortingStatus.ACCEPTED
+//              or r.donor.id = :operatorId
+//              or r.recipient.id = :operatorId
+//          )
+//        """)
+//    Page<PortingRequest> findVisible(
+//            @Param("operatorId") Integer operatorId,
+//            @Param("status") PortingStatus status,
+//            Pageable pageable
+//    );
+
     @Query("""
         select r
         from PortingRequest r
-        where r.status = com._GTSS.backend.utils.PortingStatus.ACCEPTED
-           or r.donor.id = :operatorId
-           or r.recipient.id = :operatorId
+        where (:status is null or r.status = :status)
+          and (
+              r.status = com._GTSS.backend.utils.PortingStatus.ACCEPTED
+              or r.donor.id = :operatorId
+              or r.recipient.id = :operatorId
+          )
         """)
     Page<PortingRequest> findVisible(
             @Param("operatorId") Integer operatorId,
+            @Param("status") PortingStatus status,
             Pageable pageable
     );
 

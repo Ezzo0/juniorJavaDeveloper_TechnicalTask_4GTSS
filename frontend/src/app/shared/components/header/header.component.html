@@ -1,0 +1,20 @@
+<header>
+  <a class="brand" routerLink="/requests">MNP Porting</a>
+
+  <nav>
+    <a routerLink="/requests" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active">Requests</a>
+    <a routerLink="/requests/new" routerLinkActive="active">New request</a>
+    <a routerLink="/lookup" routerLinkActive="active">Number lookup</a>
+  </nav>
+
+  <label class="operator-selector">
+    Acting as
+    <select
+      [value]="operators.selected()"
+      (change)="changeOperator($event)">
+      @for (operator of operators.operators; track operator) {
+        <option [value]="operator">{{ operator | titlecase }}</option>
+      }
+    </select>
+  </label>
+</header>

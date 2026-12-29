@@ -5,6 +5,7 @@ import com._GTSS.backend.dto.CreatePortingRequest;
 import com._GTSS.backend.dto.PortingRequestResponse;
 import com._GTSS.backend.entity.Operator;
 import com._GTSS.backend.service.PortingRequestService;
+import com._GTSS.backend.utils.PortingStatus;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -56,12 +57,13 @@ public class PortingRequestController {
     @GetMapping
     public ResponseEntity<Page<PortingRequestResponse>> findAll(
             @CurrentOperator Operator caller,
+            @RequestParam(required = false) PortingStatus status,
             @PageableDefault(size = 20, sort = "createdAt",
                     direction = Sort.Direction.DESC)
             Pageable pageable) {
 
         return ResponseEntity.ok(
-                portingRequestService.findAll(caller, pageable)
+                portingRequestService.findAll(caller, status, pageable)
         );
     }
 

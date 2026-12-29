@@ -4,7 +4,6 @@ import com._GTSS.backend.config.PortingProperties;
 import com._GTSS.backend.repository.PortingRequestRepository;
 import com._GTSS.backend.utils.PortingStatus;
 import lombok.AllArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;

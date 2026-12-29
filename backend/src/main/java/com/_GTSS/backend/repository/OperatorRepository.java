@@ -7,9 +7,4 @@ import java.util.Optional;
 
 public interface OperatorRepository extends JpaRepository<Operator, Integer> {
     Optional<Operator> findByCode(String code);
-
-    Optional<Operator> findByRangeStartLessThanEqualAndRangeEndGreaterThanEqual(
-            String phoneNumber,
-            String samePhoneNumber
-    );
 }

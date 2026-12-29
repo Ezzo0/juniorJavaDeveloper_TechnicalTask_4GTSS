@@ -1,0 +1,39 @@
+<h1>Number lookup</h1>
+<p class="description">Check who holds a number now.</p>
+
+<form class="lookup-form" (submit)="$event.preventDefault(); search()" novalidate>
+  <label>
+    Phone number
+    <input
+      name="phoneNumber"
+      [formControl]="phoneNumber"
+      maxlength="11"
+      inputmode="numeric"
+      placeholder="01100000007" />
+  </label>
+
+  @if (phoneNumber.invalid && phoneNumber.touched) {
+    <p class="error">Enter an 11-digit number beginning with 010, 011 or 012.</p>
+  }
+
+  <button type="submit" [disabled]="loading()">Search</button>
+</form>
+
+@if (loading()) {
+  <p>Searching...</p>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (result(); as number) {
+  <section class="lookup-result">
+    <h2>{{ number.phoneNumber }}</h2>
+    <dl>
+      <div><dt>Original operator</dt><dd>{{ number.originalOperator | titlecase }}</dd></div>
+      <div><dt>Current operator</dt><dd>{{ number.currentOperator | titlecase }}</dd></div>
+      <div><dt>Ported</dt><dd>{{ number.ported ? 'Yes' : 'No' }}</dd></div>
+    </dl>
+  </section>
+}
