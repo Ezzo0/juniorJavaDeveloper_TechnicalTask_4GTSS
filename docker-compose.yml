@@ -1,15 +1,7 @@
 services:
 
-  # redis:
-  #   image: redis:latest
-  #   container_name: redis
-  #   ports:
-  #     - "6379:6379"
-  #   networks:
-  #     - backend-network
-
   backend-db:
-    image: ${MYSQL_IMAGE:-mysql:8.4}
+    image: ${MYSQL_IMAGE:-mysql:8.0}
     container_name: backend-db
     restart: unless-stopped
     environment:
@@ -37,7 +29,7 @@ services:
       backend-db:
         condition: service_healthy
     environment:
-      SERVER_PORT: ${BACKEND_HOST_PORT:-8080}
+      SERVER_PORT: "${BACKEND_HOST_PORT:-8080}"
       SPRING_APPLICATION_NAME: backend
 
       SPRING_DATASOURCE_URL: "jdbc:mysql://backend-db:3306/${MYSQL_DATABASE:-backend_db}?createDatabaseIfNotExist=true&serverTimezone=UTC"
@@ -61,6 +53,20 @@ services:
       MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
     ports:
       - "${BACKEND_HOST_PORT:-8080}:8080"
+    networks:
+      - backend-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    restart: unless-stopped
+    depends_on:
+      backend-app:
+        condition: service_started
+    ports:
+      - "${FRONTEND_HOST_PORT:-4200}:80"
     networks:
       - backend-network
 

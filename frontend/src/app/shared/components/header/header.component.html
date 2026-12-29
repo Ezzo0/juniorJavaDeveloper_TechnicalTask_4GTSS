@@ -13,7 +13,11 @@
       [value]="operators.selected()"
       (change)="changeOperator($event)">
       @for (operator of operators.operators; track operator) {
-        <option [value]="operator">{{ operator | titlecase }}</option>
+        <option
+          [value]="operator"
+          [selected]="operator === operators.selected()">
+          {{ operator | titlecase }}
+        </option>
       }
     </select>
   </label>

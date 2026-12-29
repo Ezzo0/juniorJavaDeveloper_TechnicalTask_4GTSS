@@ -101,7 +101,8 @@ export class RequestsComponent implements OnInit, OnDestroy {
 
   canRespond(request: PortingRequest): boolean {
     return request.status === 'PENDING'
-      && request.donor === this.operators.selected();
+      && request.donor === this.operators.selected()
+      && this.hasResponseTimeRemaining(request);
   }
 
   selectStatus(status: PortingStatus | ''): void {
@@ -113,7 +114,21 @@ export class RequestsComponent implements OnInit, OnDestroy {
   isRecipient(request: PortingRequest): boolean {
     return request.status === 'PENDING'
       && request.recipient === this.operators.selected()
-      && request.donor !== this.operators.selected();
+      && request.donor !== this.operators.selected()
+      && this.hasResponseTimeRemaining(request);
+  }
+
+  hasResponseTimeRemaining(request: PortingRequest): boolean {
+    if (request.status !== 'PENDING') {
+      return false;
+    }
+
+    const expiresAt = request.expiresAt
+      ?? new Date(
+          new Date(request.createdAt).getTime() + 2 * 60 * 1000
+        ).toISOString();
+
+    return new Date(expiresAt).getTime() > this.now();
   }
 
   remainingTime(request: PortingRequest): string {

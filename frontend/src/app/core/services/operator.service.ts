@@ -7,6 +7,9 @@ export type OperatorCode =
 
 @Injectable({ providedIn: 'root' })
 export class OperatorService {
+  private static readonly STORAGE_KEY = 'organization';
+  private static readonly DEFAULT_OPERATOR: OperatorCode = 'vodafone';
+
   readonly operators: OperatorCode[] = [
     'vodafone',
     'orange',
@@ -18,15 +21,24 @@ export class OperatorService {
   );
 
   select(operator: OperatorCode): void {
-    this.selected.set(operator);
-    localStorage.setItem('organization', operator);
+    const normalized = this.normalize(operator);
+    this.selected.set(normalized);
+    localStorage.setItem(OperatorService.STORAGE_KEY, normalized);
   }
 
   private readStoredOperator(): OperatorCode {
-    const stored = localStorage.getItem('organization');
+    const stored = localStorage.getItem(OperatorService.STORAGE_KEY);
+    const operator = this.normalize(stored);
 
-    return this.operators.includes(stored as OperatorCode)
-      ? stored as OperatorCode
-      : 'vodafone';
+    localStorage.setItem(OperatorService.STORAGE_KEY, operator);
+
+    return operator;
+  }
+
+  private normalize(value: string | null): OperatorCode {
+    return value !== null
+      && this.operators.includes(value.trim().toLowerCase() as OperatorCode)
+      ? value.trim().toLowerCase() as OperatorCode
+      : OperatorService.DEFAULT_OPERATOR;
   }
 }

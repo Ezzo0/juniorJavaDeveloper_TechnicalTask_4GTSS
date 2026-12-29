@@ -1,0 +1,794 @@
+{
+  "info": {
+    "name": "MNP Porting Service",
+    "description": "Postman collection for the current backend API contract. All application endpoints use /api/v1; Spring Boot Actuator exposes /actuator/health.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "vodafone", "value": "vodafone" },
+    { "key": "orange", "value": "orange" },
+    { "key": "etisalat", "value": "etisalat" },
+    { "key": "unknownOrganization", "value": "unknown" },
+    { "key": "requestId", "value": "" },
+    { "key": "phoneNumber", "value": "01000000001" },
+    { "key": "portingStatus", "value": "PENDING" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Actuator health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/actuator/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Health is UP\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql(\"UP\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Create Porting Request",
+      "item": [
+        {
+          "name": "Valid request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{orange}}", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"{{phoneNumber}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/porting-requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"requestId\", body.id);",
+                  "",
+                  "pm.test(\"Response is PENDING\", function () {",
+                  "  pm.expect(body.status).to.eql(\"PENDING\");",
+                  "  pm.expect(body.phoneNumber).to.eql(pm.collectionVariables.get(\"phoneNumber\"));",
+                  "  pm.expect(body.donor).to.eql(\"vodafone\");",
+                  "  pm.expect(body.recipient).to.eql(\"orange\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate pending request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{etisalat}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"{{phoneNumber}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/porting-requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().message).to.include(\"pending\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recipient already holds number",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{orange}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"01200000001\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/porting-requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing organization",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"01000000002\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/porting-requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown organization",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{unknownOrganization}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"01000000002\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/porting-requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Blank number",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{orange}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/porting-requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Phone number outside supported ranges",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{orange}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"01300000001\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/porting-requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Phone number array",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{orange}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": [\"01000000003\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/porting-requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown JSON field",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{orange}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"01000000003\",\n  \"numbers\": [\"01000000004\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/porting-requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malformed JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{orange}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"phoneNumber\": "
+            },
+            "url": "{{baseUrl}}/api/v1/porting-requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Accept and Reject",
+      "item": [
+        {
+          "name": "Accept as donor",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{vodafone}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/porting-requests/{{requestId}}/accept"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 200 and ACCEPTED\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql(\"ACCEPTED\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject as donor",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{vodafone}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/porting-requests/{{requestId}}/reject"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 200 and REJECTED\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql(\"REJECTED\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Accept by recipient",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{orange}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/porting-requests/{{requestId}}/accept"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject by third operator",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{etisalat}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/porting-requests/{{requestId}}/reject"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Accept unknown request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{vodafone}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/porting-requests/999999999/accept"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 404\", function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Accept final-state request twice",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{vodafone}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/porting-requests/{{requestId}}/accept"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expired pending request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "organization", "value": "{{vodafone}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/porting-requests/{{requestId}}/accept"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 409 after 2 minutes\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "description": "Create a separate request, wait more than 2 minutes, then run this request."
+        }
+      ]
+    },
+    {
+      "name": "List and View Requests",
+      "item": [
+        {
+          "name": "List as recipient",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "organization", "value": "{{orange}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/porting-requests?status={{portingStatus}}&page=0&size=20&sort=createdAt,desc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Returns only the requested status\", function () {",
+                  "  pm.response.json().content.forEach(request => {",
+                  "    pm.expect(request.status).to.eql(pm.collectionVariables.get(\"portingStatus\"));",
+                  "  });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "List as donor",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "organization", "value": "{{vodafone}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/porting-requests?page=0&size=20"
+          }
+        },
+        {
+          "name": "List as third operator",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "organization", "value": "{{etisalat}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/porting-requests?page=0&size=20"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Only accepted requests should be visible\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.response.json().content.forEach(request => {",
+                  "    pm.expect(request.status).to.eql(\"ACCEPTED\");",
+                  "  });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "View visible request as recipient",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "organization", "value": "{{orange}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/porting-requests/{{requestId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "View hidden pending request as third operator",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "organization", "value": "{{etisalat}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/porting-requests/{{requestId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Hidden request returns 404\", function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "View unknown request",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "organization", "value": "{{vodafone}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/porting-requests/999999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 404\", function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing organization",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/porting-requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Number Lookup",
+      "item": [
+        {
+          "name": "Original Vodafone number",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "organization", "value": "{{orange}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/numbers/01000000002"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns Vodafone as original holder\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.originalOperator).to.eql(\"vodafone\");",
+                  "  pm.expect(body.currentOperator).to.eql(\"vodafone\");",
+                  "  pm.expect(body.ported).to.eql(false);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ported number",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "organization", "value": "{{etisalat}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/numbers/{{phoneNumber}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns current holder\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.have.property(\"ported\");",
+                  "  pm.expect(pm.response.json()).to.have.property(\"currentOperator\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid number format",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "organization", "value": "{{vodafone}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/numbers/01300000001"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing organization",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/numbers/01000000002"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown organization",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "organization", "value": "{{unknownOrganization}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/numbers/01000000002"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Returns 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
