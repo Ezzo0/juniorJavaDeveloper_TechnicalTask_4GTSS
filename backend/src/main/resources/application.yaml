@@ -24,6 +24,10 @@ spring:
     deserialization:
       fail-on-unknown-properties: true
 
+porting:
+  timeout: 2m
+  cancel-interval: 10s
+
 management:
   endpoints:
     web:

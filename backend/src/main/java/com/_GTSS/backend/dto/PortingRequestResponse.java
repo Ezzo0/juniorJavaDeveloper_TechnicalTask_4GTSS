@@ -14,11 +14,11 @@ import java.time.Instant;
 @Builder
 public class PortingRequestResponse {
 
-    Long id;
-    String phoneNumber;
-    String donor;
-    String recipient;
-    PortingStatus status;
-    Instant createdAt;
-    Instant updatedA;
+    private Long id;
+    private String phoneNumber;
+    private String donor;
+    private String recipient;
+    private PortingStatus status;
+    private Instant createdAt;
+    private Instant updatedAt;
 }

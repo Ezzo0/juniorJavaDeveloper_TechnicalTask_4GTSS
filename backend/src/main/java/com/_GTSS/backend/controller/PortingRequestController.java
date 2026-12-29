@@ -7,12 +7,13 @@ import com._GTSS.backend.entity.Operator;
 import com._GTSS.backend.service.PortingRequestService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @AllArgsConstructor
@@ -30,5 +31,47 @@ public class PortingRequestController {
                 portingRequestService.submit(recipient, request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/{id}/accept")
+    public ResponseEntity<PortingRequestResponse> accept(
+            @PathVariable Long id,
+            @CurrentOperator Operator caller) {
+
+        return ResponseEntity.ok(
+                portingRequestService.accept(id, caller)
+        );
+    }
+
+    @PostMapping("/{id}/reject")
+    public ResponseEntity<PortingRequestResponse> reject(
+            @PathVariable Long id,
+            @CurrentOperator Operator caller) {
+
+        return ResponseEntity.ok(
+                portingRequestService.reject(id, caller)
+        );
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<PortingRequestResponse>> findAll(
+            @CurrentOperator Operator caller,
+            @PageableDefault(size = 20, sort = "createdAt",
+                    direction = Sort.Direction.DESC)
+            Pageable pageable) {
+
+        return ResponseEntity.ok(
+                portingRequestService.findAll(caller, pageable)
+        );
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<PortingRequestResponse> findById(
+            @PathVariable Long id,
+            @CurrentOperator Operator caller) {
+
+        return ResponseEntity.ok(
+                portingRequestService.findById(id, caller)
+        );
     }
 }
